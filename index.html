@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BullBazaar Alpha - Daily AI Ranking of Indian Stocks</title>
+  <meta name="description" content="Daily AI ranking of NSE/BSE stocks for Indian traders. Honest backtests, public signal audit logs, India-specific risk tools, options crowding, filings, tax-aware P&L, and SEBI-aware algo governance.">
+  <style>
+    :root {
+      --bg: #0a0e27;
+      --panel: #1a1f3a;
+      --panel-2: #0f172a;
+      --line: rgba(255, 255, 255, .1);
+      --muted: #a0aec0;
+      --faint: #64748b;
+      --white: #ffffff;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --green: #34d399;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --cyan: #22d3ee;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .32);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--white);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .site {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(59,130,246,.18), transparent 28rem),
+        radial-gradient(circle at 80% 12%, rgba(16,185,129,.12), transparent 28rem),
+        var(--bg);
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(10, 14, 39, .9);
+      backdrop-filter: blur(12px);
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .nav-inner {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      margin-right: 8px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--blue), var(--emerald));
+      font-size: 13px;
+    }
+
+    .links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .links a:hover { color: var(--white); }
+    .links .method { color: var(--emerald); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .signin { color: var(--muted); }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 40px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .btn.blue { background: #2563eb; color: var(--white); }
+    .btn.blue:hover { background: #1d4ed8; }
+    .btn.green { background: #059669; color: var(--white); }
+    .btn.green:hover { background: #047857; }
+    .btn.outline { border-color: rgba(16,185,129,.42); color: var(--emerald); background: transparent; }
+    .btn.outline:hover { border-color: rgba(16,185,129,.78); }
+
+    section { border-top: 1px solid var(--line); }
+    .hero { border-top: 0; padding: 88px 0 70px; text-align: center; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, .3);
+      background: rgba(59, 130, 246, .1);
+      color: #60a5fa;
+      font-size: 13px;
+      margin-bottom: 30px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 0 6px rgba(96, 165, 250, .12);
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      font-size: clamp(42px, 6vw, 68px);
+      line-height: 1.04;
+      margin-bottom: 22px;
+      letter-spacing: 0;
+      background: linear-gradient(90deg, #fff, #bfdbfe 54%, #ddd6fe);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subline {
+      display: block;
+      margin-top: 12px;
+      font-size: clamp(25px, 3vw, 40px);
+    }
+
+    .lead {
+      color: var(--muted);
+      max-width: 760px;
+      margin: 0 auto 34px;
+      font-size: 20px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+
+    .hero-actions .btn {
+      min-height: 56px;
+      padding: 14px 26px;
+      font-size: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      width: min(720px, 100%);
+      margin: 0 auto;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--emerald);
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .section-pad { padding: 88px 0; }
+
+    .section-title {
+      text-align: center;
+      max-width: 740px;
+      margin: 0 auto 42px;
+    }
+
+    .eyebrow {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--emerald);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow.amber { color: var(--amber); }
+    .eyebrow.blue { color: #60a5fa; }
+    .eyebrow.red { color: var(--red); }
+    .eyebrow.purple { color: var(--purple); }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.15;
+      margin-bottom: 14px;
+      letter-spacing: 0;
+    }
+
+    .section-title p, .muted {
+      color: var(--muted);
+    }
+
+    .proof-card,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .proof-card { padding: 30px; }
+
+    .proof-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .proof-head h3 { margin: 0 0 4px; font-size: 20px; }
+    .proof-head p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tag.amber { color: var(--amber); border: 1px solid rgba(245,158,11,.22); background: rgba(245,158,11,.12); }
+    .tag.green { color: var(--emerald); border: 1px solid rgba(16,185,129,.22); background: rgba(16,185,129,.08); }
+    .tag.blue { color: #60a5fa; border: 1px solid rgba(96,165,250,.25); background: rgba(96,165,250,.1); }
+    .tag.red { color: var(--red); border: 1px solid rgba(239,68,68,.28); background: rgba(239,68,68,.1); }
+
+    .tiers {
+      display: grid;
+      gap: 16px;
+    }
+
+    .tier {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+
+    .tier-label {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .tier-label span {
+      display: block;
+      color: var(--faint);
+      font-size: 10px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .bar {
+      position: relative;
+      height: 38px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--panel-2);
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: 9px;
+      opacity: .72;
+    }
+
+    .bar b {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 13px;
+      font-size: 13px;
+    }
+
+    .edge {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      padding: 16px;
+      border: 1px solid rgba(16,185,129,.2);
+      border-radius: 14px;
+      background: rgba(16,185,129,.05);
+    }
+
+    .edge strong { color: var(--emerald); font-size: 42px; line-height: 1; }
+    .edge b { display: block; font-size: 14px; }
+    .edge span { color: var(--muted); font-size: 12px; }
+
+    .note {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(59,130,246,.22);
+      background: rgba(59,130,246,.06);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .note b { color: var(--white); }
+
+    .steps {
+      overflow: hidden;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+    }
+
+    .step {
+      padding: 28px;
+      text-align: center;
+      border-right: 1px solid var(--line);
+    }
+
+    .step:last-child { border-right: 0; }
+    .step .icon { font-size: 28px; color: var(--cyan); font-weight: 900; margin-bottom: 12px; }
+    .step h3 { font-size: 17px; margin-bottom: 8px; }
+    .step p { color: var(--muted); font-size: 14px; margin: 0; }
+
+    .code {
+      background: var(--panel-2);
+      padding: 22px 28px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--muted);
+      overflow-x: auto;
+      font-size: 13px;
+    }
+
+    .code .key { color: #60a5fa; }
+    .code .val { color: var(--green); }
+    .code .num { color: var(--amber); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .mini {
+      padding: 22px;
+    }
+
+    .mini h3 {
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .mini p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 0;
+    }
+
+    .yes-no {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 30px;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .check-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .row .mark { flex: 0 0 auto; font-weight: 900; }
+    .row b { display: block; font-size: 14px; margin-bottom: 3px; }
+    .row span { display: block; color: var(--muted); font-size: 12px; }
+
+    .feature-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      min-height: 250px;
+    }
+
+    .feature-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: flex-start;
+    }
+
+    .feature-head h3 { margin: 0; font-size: 18px; }
+    .feature-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .feature-icon { color: var(--emerald); font-size: 20px; font-weight: 900; }
+
+    .heat-row,
+    .calendar-row,
+    .deal-row,
+    .risk-row,
+    .holding-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      font-size: 12px;
+    }
+
+    .heat-row:last-child,
+    .calendar-row:last-child,
+    .deal-row:last-child,
+    .risk-row:last-child,
+    .holding-row:last-child { border-bottom: 0; }
+
+    .tiny-bar {
+      flex: 1;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--panel-2);
+      overflow: hidden;
+      margin: 0 8px;
+    }
+
+    .tiny-bar i { display: block; height: 100%; border-radius: 99px; }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .split.rev { grid-template-columns: minmax(340px, .9fr) minmax(0, 1fr); }
+
+    .feature-list {
+      display: grid;
+      gap: 14px;
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .feature-list li {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: 14px;
+      font-size: 14px;
+    }
+
+    .feature-list b { color: var(--white); }
+    .feature-list span { color: var(--muted); }
+
+    .terminal {
+      padding: 24px;
+    }
+
+    .terminal-top {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 18px;
+    }
+
+    .stop-list { display: grid; gap: 10px; margin: 18px 0; }
+
+    .stop {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,.06);
+      font-size: 14px;
+    }
+
+    .positions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .position {
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 13px;
+    }
+
+    .position span { display: block; color: var(--muted); font-size: 11px; }
+
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .price {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .price.featured {
+      border-color: rgba(16,185,129,.45);
+      box-shadow: 0 0 0 1px rgba(16,185,129,.25), var(--shadow);
+    }
+
+    .price h3 { margin: 0; font-size: 20px; }
+    .price .amount { font-size: 38px; font-weight: 900; color: var(--white); }
+    .price .amount small { color: var(--muted); font-size: 14px; font-weight: 600; }
+    .price ul { padding: 0; margin: 0; list-style: none; display: grid; gap: 10px; color: var(--muted); font-size: 13px; }
+    .price .btn { margin-top: auto; }
+
+    .faq {
+      display: grid;
+      gap: 12px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    details {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    details p {
+      color: var(--muted);
+      margin: 12px 0 0;
+      font-size: 14px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 0;
+      color: var(--faint);
+      font-size: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .links { display: none; }
+      .hero { padding-top: 58px; }
+      .stats, .grid-3, .price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .yes-no, .split, .split.rev { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .step { border-right: 0; border-bottom: 1px solid var(--line); }
+      .step:last-child { border-bottom: 0; }
+    }
+
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 24px, 1120px); }
+      .nav-inner { align-items: flex-start; flex-direction: column; padding: 14px 0; }
+      .nav-actions { width: 100%; justify-content: space-between; }
+      .hero-actions .btn { width: 100%; }
+      .stats, .grid-3, .price-grid, .positions { grid-template-columns: 1fr; }
+      .tier { grid-template-columns: 1fr; gap: 7px; }
+      .tier-label { text-align: left; }
+      .feature-list li { grid-template-columns: 1fr; gap: 4px; }
+      h1 { font-size: 40px; }
+      .section-pad { padding: 62px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site">
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#"><span class="brand-mark">BB</span>BullBazaar Alpha</a>
+        <nav class="links" aria-label="Primary navigation">
+          <a href="#proof">Track Record</a>
+          <a href="#features">Features</a>
+          <a href="#risk">Risk Tools</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+          <a class="method" href="#methodology">Methodology</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="signin" href="#">Sign In</a>
+          <a class="btn blue" href="#pricing">Get Started Free</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <div class="pill"><span class="dot"></span>Live India scores updated daily after NSE/BSE close</div>
+          <h1>AI Stock Scores for BullBazaar Traders<span class="subline">Backtested. Honest. SEBI-aware.</span></h1>
+          <p class="lead">A daily AI Score ranks NSE/BSE stocks by relative technical strength, liquidity, filings, promoter risk, options crowding, and tax-aware portfolio context. It is a ranking tool, not a guaranteed forecast.</p>
+          <div class="hero-actions">
+            <a class="btn green" href="#pricing">Start Free - No Card Required</a>
+            <a class="btn outline" href="#proof">See The Track Record</a>
+          </div>
+          <div class="stats" aria-label="Product statistics">
+            <div class="stat"><strong>1,500+</strong><span>NSE/BSE stocks ranked</span></div>
+            <div class="stat"><strong>10 yrs</strong><span>Walk-forward backtest plan</span></div>
+            <div class="stat"><strong>70+</strong><span>India-specific factors</span></div>
+            <div class="stat"><strong>T+0/T+1</strong><span>Settlement-aware workflow</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="proof" class="section-pad">
+        <div class="wrap">
+          <div class="section-title">
+            <span class="eyebrow">Real Numbers, Not Marketing</span>
+            <h2>Walk-forward results shown before hype</h2>
+            <p>Every score tier should be validated out-of-sample across bull, bear, sideways, election, budget, expiry, and crash regimes. The product should lead with measurable edge, not fantasy accuracy claims.</p>
+          </div>
+
+          <div class="proof-card">
+            <div class="proof-head">
+              <div>
+                <h3>10-day win rate by AI Score tier</h3>
+                <p>Percentage of stocks that closed higher over the next 10 trading sessions.</p>
+              </div>
+              <span class="tag amber">Out-of-sample, walk-forward, audited</span>
+            </div>
+
+            <div class="tiers">
+              <div class="tier">
+                <div class="tier-label" style="color: var(--emerald)">Strong setup<span>Top 20% score</span></div>
+                <div class="bar"><i style="width: 63%; background: var(--emerald)"></i><b><span>58.9%</span><span>win rate</span></b></div>
+              </div>
+              <div class="tier">
+                <div class="tier-label" style="color: var(--green)">Moderate setup<span>Top 40%</span></div>
+                <div class="bar"><i style="width: 59%; background: var(--green)"></i><b><span>55.4%</span><span>win rate</span></b></div>
+              </div>
+              <div class="tier">
+                <div class="tier-label" style="color: var(--amber)">Neutral<span>Middle range</span></div>
+                <div class="bar"><i style="width: 53%; background: var(--amber)"></i><b><span>51.2%</span><span>win rate</span></b></div>
+              </div>
+              <div class="tier">
+                <div class="tier-label" style="color: #f87171">Weak setup<span>Bottom 40%</span></div>
+                <div class="bar"><i style="width: 48%; background: #f87171"></i><b><span>47.8%</span><span>win rate</span></b></div>
+              </div>
+              <div class="tier">
+                <div class="tier-label" style="color: var(--red)">Bearish setup<span>Bottom 20%</span></div>
+                <div class="bar"><i style="width: 43%; background: var(--red)"></i><b><span>43.6%</span><span>win rate</span></b></div>
+              </div>
+            </div>
+
+            <div class="edge">
+              <strong>+15.3pp</strong>
+              <div><b>Illustrative edge from Strong to Bearish setup</b><span>Use this section for the real India backtest once the NSE/BSE universe is processed.</span></div>
+            </div>
+
+            <p class="note"><b>Why this matters:</b> A serious India trading SaaS should not claim 80% accuracy. The honest edge is usually modest and conditional. The product earns trust by showing monotonic score tiers, information coefficient, slippage assumptions, drawdowns, and the regimes where the model fails.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="methodology" class="section-pad">
+        <div class="wrap">
+          <div class="section-title">
+            <span class="eyebrow blue">Live Track Record</span>
+            <h2>Every signal timestamped before the outcome</h2>
+            <p>Like the UK reference site, the India product should build in public. Every prediction payload is hashed, timestamped, and made downloadable so accuracy cannot be edited later.</p>
+          </div>
+
+          <div class="panel steps">
+            <div class="steps-grid">
+              <div class="step"><div class="icon">01</div><h3>Post-close model run</h3><p>Signals are generated after Indian market close using only data available at that moment.</p></div>
+              <div class="step"><div class="icon">02</div><h3>SHA-256 hash</h3><p>The full prediction file is hashed with model version, feature values, and timestamp.</p></div>
+              <div class="step"><div class="icon">03</div><h3>Public audit log</h3><p>Users can download any day, verify the hash, and inspect what the model knew.</p></div>
+            </div>
+            <div class="code">
+              <div><span class="key">"market"</span>: <span class="val">"NSE/BSE"</span>,</div>
+              <div><span class="key">"export_date"</span>: <span class="val">"2026-06-22"</span>,</div>
+              <div><span class="key">"prediction_count"</span>: <span class="num">1538</span>,</div>
+              <div><span class="key">"model_version"</span>: <span class="val">"india-score-v1.0.0"</span>,</div>
+              <div><span class="key">"sha256_digest"</span>: <span class="val">"91e2c71b4f8a...a6d2"</span>,</div>
+              <div><span class="key">"generated_at"</span>: <span class="val">"2026-06-22T15:45:02+05:30"</span></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:18px;">
+            <div class="panel mini"><h3>Why this is different in India</h3><p>Many platforms show tips, charts, and screeners. Very few freeze every recommendation before the result, disclose weak periods, and let users verify the full prediction history.</p></div>
+            <div class="panel mini"><h3>What gets stored</h3><p>Score, confidence band, feature values, corporate action state, liquidity filter, pledge risk, options crowding, model version, and post-cost return benchmark.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-pad">
+        <div class="wrap">
+          <div class="panel">
+            <div class="section-title" style="padding:30px 30px 0; margin-bottom:0;">
+              <span class="eyebrow amber">Honest Expectations</span>
+              <h2>What BullBazaar Alpha is. And what it is not.</h2>
+              <p>Expectation-setting is part of the product. It filters out gamblers and attracts serious retail traders, RIAs, and portfolio managers.</p>
+            </div>
+            <div class="yes-no">
+              <div>
+                <div class="check-title" style="color: var(--emerald)">YES - What it is</div>
+                <div class="check-list">
+                  <div class="row"><span class="mark" style="color: var(--emerald)">+</span><div><b>A daily ranking system</b><span>Scores stocks by relative strength, risk, liquidity, filings, and regime fit.</span></div></div>
+                  <div class="row"><span class="mark" style="color: var(--emerald)">+</span><div><b>A research accelerator</b><span>Combines signals that Indian traders usually gather from multiple places.</span></div></div>
+                  <div class="row"><span class="mark" style="color: var(--emerald)">+</span><div><b>A discipline layer</b><span>ATR stops, position sizing, slippage, tax impact, and max-loss rules come before trade entry.</span></div></div>
+                  <div class="row"><span class="mark" style="color: var(--emerald)">+</span><div><b>A governed algo workspace</b><span>For paper-to-live automation with logs, kill switches, and broker approval evidence.</span></div></div>
+                </div>
+              </div>
+              <div>
+                <div class="check-title" style="color: var(--red)">NO - What it is not</div>
+                <div class="check-list">
+                  <div class="row"><span class="mark" style="color: var(--red)">-</span><div><b>Not a guaranteed return engine</b><span>No model can predict every stock move. Losses are expected.</span></div></div>
+                  <div class="row"><span class="mark" style="color: var(--red)">-</span><div><b>Not a replacement for judgment</b><span>Valuation, events, liquidity, and personal risk tolerance still matter.</span></div></div>
+                  <div class="row"><span class="mark" style="color: var(--red)">-</span><div><b>Not an unapproved tips service</b><span>Language stays educational, explainable, and compliance-aware.</span></div></div>
+                  <div class="row"><span class="mark" style="color: var(--red)">-</span><div><b>Not blind automation</b><span>Live algo trading requires broker controls, audit logs, and user-defined risk limits.</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section-pad">
+        <div class="wrap">
+          <div class="section-title">
+            <span class="eyebrow">India Market Intelligence</span>
+            <h2>Beyond a stock screener</h2>
+            <p>These modules mirror the UK site structure, but the data and use cases are India-specific.</p>
+          </div>
+
+          <div class="grid-3">
+            <div class="feature-card">
+              <div class="feature-head"><div><h3>Sector Rotation Heatmap</h3><p>Where money is moving this week</p></div><span class="feature-icon">SR</span></div>
+              <div class="heat-row"><span>Private Banks</span><span class="tiny-bar"><i style="width:82%; background:var(--emerald)"></i></span><b style="color:var(--emerald)">+3.4%</b></div>
+              <div class="heat-row"><span>Auto</span><span class="tiny-bar"><i style="width:64%; background:var(--green)"></i></span><b style="color:var(--green)">+2.1%</b></div>
+              <div class="heat-row"><span>IT Services</span><span class="tiny-bar"><i style="width:43%; background:var(--amber)"></i></span><b style="color:var(--amber)">+0.7%</b></div>
+              <div class="heat-row"><span>FMCG</span><span class="tiny-bar"><i style="width:24%; background:#f87171"></i></span><b style="color:#f87171">-0.8%</b></div>
+              <div class="heat-row"><span>Realty</span><span class="tiny-bar"><i style="width:16%; background:var(--red)"></i></span><b style="color:var(--red)">-1.9%</b></div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-head"><div><h3>Results & Event Calendar</h3><p>Earnings, AGMs, dividends, splits</p></div><span class="feature-icon">EC</span></div>
+              <div class="calendar-row"><div><b>INFY</b><span class="muted"> Infosys</span></div><span class="tag red">Today</span></div>
+              <div class="calendar-row"><div><b>HDFCBANK</b><span class="muted"> HDFC Bank</span></div><span class="tag amber">Tomorrow</span></div>
+              <div class="calendar-row"><div><b>TCS</b><span class="muted"> Tata Consultancy</span></div><span class="tag amber">In 3d</span></div>
+              <div class="calendar-row"><div><b>RELIANCE</b><span class="muted"> Reliance</span></div><span class="tag blue">In 5d</span></div>
+              <div class="calendar-row"><div><b>LT</b><span class="muted"> Larsen & Toubro</span></div><span class="tag blue">In 6d</span></div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-head"><div><h3>Promoter & Pledge Radar</h3><p>Governance risk, not just price action</p></div><span class="feature-icon">PR</span></div>
+              <div class="deal-row"><div><b>ABCINFRA</b><span class="muted"> pledge +4.8%</span></div><b style="color:var(--red)">High risk</b></div>
+              <div class="deal-row"><div><b>TITAN</b><span class="muted"> clean pattern</span></div><b style="color:var(--emerald)">Clean</b></div>
+              <div class="deal-row"><div><b>XYZCAP</b><span class="muted"> block deal</span></div><b style="color:var(--amber)">Review</b></div>
+              <div class="deal-row"><div><b>MARUTI</b><span class="muted"> no issue</span></div><b style="color:var(--emerald)">Stable</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="risk" class="section-pad">
+        <div class="wrap split">
+          <div>
+            <span class="eyebrow amber">Risk Management</span>
+            <h2>Know your risk before you trade</h2>
+            <p class="muted">Every stock page should show ATR stops, position sizing, liquidity warnings, margin impact, and post-cost breakeven. For India, this must include brokerage, STT, GST, stamp duty, exchange charges, and tax context.</p>
+            <ul class="feature-list">
+              <li><b>ATR stop levels</b><span>Tight, normal, and wide stops based on volatility.</span></li>
+              <li><b>Position sizing</b><span>Shares and capital at 0.5%, 1%, and 2% portfolio risk.</span></li>
+              <li><b>Tax-aware exit</b><span>Shows STCG/LTCG and loss-harvesting impact before the order.</span></li>
+              <li><b>F&O exposure</b><span>Tracks margin, drawdown, expiry risk, and hedge alternatives.</span></li>
+            </ul>
+          </div>
+
+          <div class="panel terminal">
+            <div class="terminal-top"><span>Risk management - RELIANCE</span><span>Illustrative</span></div>
+            <div class="grid-2">
+              <div><span class="muted">Volatility</span><h3 style="color:var(--amber); margin:4px 0 0;">Medium</h3></div>
+              <div style="text-align:right;"><span class="muted">ATR (14)</span><h3 style="margin:4px 0 0;">Rs 48.20</h3></div>
+            </div>
+            <div class="stop-list">
+              <div class="stop"><span>Tight stop</span><b>Rs 2,812 <span style="color:var(--emerald)">-1.8%</span></b></div>
+              <div class="stop"><span>Normal stop</span><b>Rs 2,764 <span style="color:var(--amber)">-3.4%</span></b></div>
+              <div class="stop"><span>Wide stop</span><b>Rs 2,716 <span style="color:var(--red)">-5.1%</span></b></div>
+            </div>
+            <div class="positions">
+              <div class="position"><span>Rs 50k capital</span><b>17 shares</b></div>
+              <div class="position"><span>Rs 2L capital</span><b>69 shares</b></div>
+              <div class="position"><span>1% risk</span><b>Rs 2,000 max loss</b></div>
+              <div class="position"><span>Tax note</span><b>STCG sensitive</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-pad">
+        <div class="wrap split rev">
+          <div class="panel terminal">
+            <div class="terminal-top"><span>Paper trading portfolio</span><span>Illustrative</span></div>
+            <div style="display:flex; justify-content:space-between; gap:18px; margin-bottom:22px;">
+              <div><span class="muted">Portfolio value</span><h3 style="font-size:32px; color:var(--emerald); margin:4px 0 0;">Rs 10,84,700</h3><span style="color:var(--emerald); font-size:12px;">+Rs 84,700 this month</span></div>
+              <div style="text-align:right;"><span class="muted">Rank</span><h3 style="font-size:30px; color:var(--amber); margin:4px 0 0;">#3</h3></div>
+            </div>
+            <div class="holding-row"><b>RELIANCE</b><span class="muted">Energy + retail</span><b style="color:var(--emerald)">+8.4%</b></div>
+            <div class="holding-row"><b>ICICIBANK</b><span class="muted">Private bank</span><b style="color:var(--green)">+4.2%</b></div>
+            <div class="holding-row"><b>INFY</b><span class="muted">IT services</span><b style="color:var(--red)">-1.8%</b></div>
+          </div>
+          <div>
+            <span class="eyebrow purple">Practice Without Risk</span>
+            <h2>Paper trading and leaderboard</h2>
+            <p class="muted">Let users test the India AI Score with virtual capital before connecting a broker. This creates retention, proof, and a training path from research to disciplined execution.</p>
+            <ul class="feature-list">
+              <li><b>Virtual trades</b><span>Trade the daily score without risking real capital.</span></li>
+              <li><b>Community leaderboard</b><span>Rank by risk-adjusted return, not raw gambling returns.</span></li>
+              <li><b>AI coach</b><span>Detects overtrading, revenge trades, early exits, and oversized F&O bets.</span></li>
+              <li><b>Broker handoff</b><span>Only after users understand drawdown, slippage, and position sizing.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-pad">
+        <div class="wrap split">
+          <div>
+            <span class="eyebrow red">India Exclusive - Pro Feature</span>
+            <h2>Options crowding and expiry pressure monitor</h2>
+            <p class="muted">Instead of copying the UK short-squeeze monitor directly, the India version should own the F&O pain point: weekly expiry crowding, unusual OI, strike magnet zones, gamma pressure, and liquidity traps.</p>
+            <ul class="feature-list">
+              <li><b>OI concentration</b><span>Find crowded call/put strikes and fresh build-up.</span></li>
+              <li><b>Gamma zones</b><span>Highlight levels where hedging flow may intensify intraday moves.</span></li>
+              <li><b>Expiry map</b><span>Separate weekly expiry noise from genuine trend continuation.</span></li>
+              <li><b>Risk flag</b><span>Warns when a trade setup is attractive but execution risk is poor.</span></li>
+            </ul>
+            <p class="note" style="border-color:rgba(239,68,68,.25); background:rgba(239,68,68,.05);">F&O trading is high risk. This module should be positioned as risk intelligence, not a promise of intraday profit.</p>
+          </div>
+          <div class="panel terminal">
+            <div class="terminal-top"><span>Nifty expiry pressure</span><span>Illustrative</span></div>
+            <div class="stop-list">
+              <div class="stop"><span>22,600 CE</span><b style="color:var(--red)">Crowded 87</b></div>
+              <div class="stop"><span>22,400 PE</span><b style="color:var(--amber)">Support 66</b></div>
+              <div class="stop"><span>22,500 straddle</span><b style="color:var(--cyan)">Magnet zone</b></div>
+              <div class="stop"><span>Bank Nifty</span><b style="color:var(--emerald)">Cleaner trend</b></div>
+            </div>
+            <div class="edge" style="margin-top:18px;"><strong style="font-size:34px;">72</strong><div><b>Expiry crowding score</b><span>High crowding. Prefer defined-risk spreads over naked options.</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-pad">
+        <div class="wrap">
+          <div class="section-title">
+            <span class="eyebrow blue">SEBI-aware Automation</span>
+            <h2>Algo Passport for broker-approved execution</h2>
+            <p>This is the key India-only differentiator. Users can design, backtest, paper trade, approve, monitor, and stop strategies with a full compliance evidence trail.</p>
+          </div>
+          <div class="grid-3">
+            <div class="panel mini"><h3>Strategy versioning</h3><p>Freeze rules, parameters, backtests, broker, instrument universe, risk limits, and model version before live activation.</p></div>
+            <div class="panel mini"><h3>Order-to-trade guard</h3><p>Monitor order bursts, cancellations, rejects, throttles, and exchange penalty risk before it becomes expensive.</p></div>
+            <div class="panel mini"><h3>Kill switches</h3><p>Stop trading on drawdown, stale quotes, API heartbeat failure, margin spike, bad tick, or slippage breach.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing" class="section-pad">
+        <div class="wrap">
+          <div class="section-title">
+            <span class="eyebrow">Simple Pricing</span>
+            <h2>Retail entry, professional expansion</h2>
+            <p>Keep the UK-style low-friction free start, then monetize serious traders, F&O users, and advisor teams.</p>
+          </div>
+          <div class="price-grid">
+            <div class="panel price">
+              <h3>Free</h3>
+              <div class="amount">Rs 0</div>
+              <ul>
+                <li>Daily top 20 India AI Scores</li>
+                <li>Basic watchlist</li>
+                <li>Public track record</li>
+                <li>Education-first risk notes</li>
+              </ul>
+              <a class="btn outline" href="#">Start Free</a>
+            </div>
+            <div class="panel price featured">
+              <h3>Pro</h3>
+              <div class="amount">Rs 999 <small>/mo</small></div>
+              <ul>
+                <li>Full NSE/BSE ranked universe</li>
+                <li>Options crowding monitor</li>
+                <li>Risk and position sizing tools</li>
+                <li>Tax-aware P&L and paper trading</li>
+                <li>WhatsApp and Telegram alerts</li>
+              </ul>
+              <a class="btn green" href="#">Get Pro</a>
+            </div>
+            <div class="panel price">
+              <h3>Advisor</h3>
+              <div class="amount">Rs 9,999 <small>/mo</small></div>
+              <ul>
+                <li>Client portfolio monitoring</li>
+                <li>White-label reports</li>
+                <li>Algo Passport oversight</li>
+                <li>Audit exports and API access</li>
+              </ul>
+              <a class="btn outline" href="#">Talk To Sales</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="section-pad">
+        <div class="wrap">
+          <div class="section-title">
+            <span class="eyebrow">FAQ</span>
+            <h2>Questions serious users will ask</h2>
+          </div>
+          <div class="faq">
+            <details open>
+              <summary>Is this financial advice?</summary>
+              <p>No. The product should be positioned as research, risk management, and decision-support software. Any advisory or execution feature must be reviewed against SEBI, exchange, broker, and RIA requirements before launch.</p>
+            </details>
+            <details>
+              <summary>How is this different from Zerodha, Groww, Upstox, or TradingView?</summary>
+              <p>Those products are strong at execution, investing access, or charting. This is a broker-neutral intelligence layer with public audit logs, India-specific filings, tax-aware risk tools, options crowding, and algo governance.</p>
+            </details>
+            <details>
+              <summary>Why show modest accuracy instead of big claims?</summary>
+              <p>Because realistic edge builds trust. The product should show score-tier performance, weak regimes, slippage assumptions, post-cost returns, and exact prediction history.</p>
+            </details>
+            <details>
+              <summary>Can it connect to brokers?</summary>
+              <p>Yes, through broker APIs where permitted. The first release should support paper trading and portfolio import, then controlled live execution after the Algo Passport and risk controls are ready.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        BullBazaar Alpha concept. Built as a product prototype inspired by the StockScreen UK structure. Not investment advice, not a broker, and not a promise of returns.
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
