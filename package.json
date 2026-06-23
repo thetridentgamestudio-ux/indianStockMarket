@@ -1,0 +1,13 @@
+{
+  "name": "bullbazaar-alpha-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "web:dev": "npm --workspace @bullbazaar/web run dev",
+    "web:build": "npm --workspace @bullbazaar/web run build",
+    "api:dev": "cd apps/api && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000"
+  }
+}

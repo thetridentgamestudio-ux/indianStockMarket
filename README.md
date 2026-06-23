@@ -1,8 +1,13 @@
 # BullBazaar Alpha
 
-StockScreen-style AI stock ranking feature for the Indian market, designed as a public product page for BullBazaar.
+Monorepo for the BullBazaar Alpha Indian stock-market intelligence SaaS.
 
-## What This Includes
+## Apps
+
+- `apps/web` - static frontend ready for Vercel.
+- `apps/api` - FastAPI backend skeleton ready for Railway.
+
+## Frontend Features
 
 - Daily AI stock score positioning for Indian markets.
 - Track record and walk-forward backtest section.
@@ -17,35 +22,38 @@ StockScreen-style AI stock ranking feature for the Indian market, designed as a 
 - SEBI-aware Algo Passport.
 - Pricing and FAQ sections.
 
-## Recommended Deployment URL
+## Backend API Skeleton
 
-`https://bullbazaar.in/stockscore/`
+- `GET /health`
+- `GET /v1/scores`
+- `GET /v1/audit/latest`
 
-## Local Preview
+## Local Development
 
-From this folder:
+Frontend:
 
 ```bash
-python3 -m http.server 4174
+cd apps/web
+npm run dev
 ```
 
-Then open:
+Backend:
 
-```text
-http://localhost:4174/
+```bash
+cd apps/api
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
 ```
 
-## Production Integration Notes
+## Deployment
 
-This is currently a static HTML prototype. To turn it into a live BullBazaar product feature, the next backend pieces are:
+Recommended topology:
 
-- NSE/BSE historical price and bhavcopy pipeline.
-- Corporate announcements/results calendar ingestion.
-- Promoter pledge and shareholding-pattern ingestion.
-- Option-chain/OI ingestion.
-- BullBazaar paper trading portfolio integration.
-- User watchlists and alerts.
-- Model run scheduler and prediction audit table.
-- Payment/subscription integration.
-- Compliance review for advisory, algo, and execution workflows.
+- Frontend: Vercel, root directory `apps/web`.
+- Backend: Railway, root directory `apps/api`.
+- Database: Railway Postgres.
+- DNS/CDN: Cloudflare.
 
+See [docs/deployment.md](docs/deployment.md).

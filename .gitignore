@@ -2,4 +2,8 @@ bullbazaar_alpha_deploy_key
 bullbazaar_alpha_deploy_key.pub
 *.pem
 *.key
-
+apps/web/dist
+apps/api/.venv
+__pycache__
+.pytest_cache
+.DS_Store

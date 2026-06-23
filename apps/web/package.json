@@ -1,0 +1,10 @@
+{
+  "name": "@bullbazaar/web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "python3 -m http.server 3000",
+    "build": "mkdir -p dist && cp index.html dist/index.html",
+    "start": "python3 -m http.server 3000"
+  }
+}
